@@ -2,6 +2,7 @@ package com.niilopoutanen.rss_feed.activities;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -22,6 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -128,7 +130,7 @@ public class ArticleActivity extends AppCompatActivity {
         RelativeLayout footerToggle = findViewById(com.niilopoutanen.rss_feed.R.id.article_footer_toggle);
         footerToggle.setOnClickListener(v -> showControls());
         ViewCompat.setOnApplyWindowInsetsListener(footerToggle, (v, windowInsets) -> {
-            Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
 
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
             mlp.bottomMargin = Math.max(insets.bottom, PreferencesManager.dpToPx(10, this));
@@ -139,6 +141,8 @@ public class ArticleActivity extends AppCompatActivity {
             ViewGroup.MarginLayoutParams articleMlp = (ViewGroup.MarginLayoutParams) articleView.getLayoutParams();
             articleMlp.bottomMargin = insets.bottom;
             articleMlp.topMargin = insets.top;
+            articleMlp.leftMargin = insets.left;
+            articleMlp.rightMargin = insets.right;
             articleView.setLayoutParams(articleMlp);
 
             v.setLayoutParams(mlp);
@@ -158,8 +162,7 @@ public class ArticleActivity extends AppCompatActivity {
         sheet.setContentView(R.layout.dialog_article_controls);
         sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
 
-        Window window = sheet.getWindow();
-        if (window != null) window.setNavigationBarColor(getColor(R.color.element));
+        setSheetNavigationBar(sheet);
         sheet.show();
 
         View openInBrowser = sheet.findViewById(R.id.article_open_in_browser);
@@ -209,6 +212,16 @@ public class ArticleActivity extends AppCompatActivity {
         });
     }
 
+    private void setSheetNavigationBar(BottomSheetDialog sheet) {
+        Window window = sheet.getWindow();
+        if (window == null) return;
+
+        int nightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        window.setNavigationBarColor(getColor(R.color.element));
+        WindowCompat.getInsetsController(window, window.getDecorView())
+                .setAppearanceLightNavigationBars(nightMode != Configuration.UI_MODE_NIGHT_YES);
+    }
+
     private boolean hasContent(String html) {
         if (html == null || html.isEmpty()) return false;
 
@@ -254,6 +267,7 @@ public class ArticleActivity extends AppCompatActivity {
         webViewSheet.setContentView(R.layout.dialog_webview);
         webViewSheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
         webViewSheet.getBehavior().setDraggable(false);
+        setSheetNavigationBar(webViewSheet);
 
         TextView titleView = webViewSheet.findViewById(R.id.dialog_webview_title);
 

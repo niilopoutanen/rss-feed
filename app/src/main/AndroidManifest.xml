@@ -50,7 +50,7 @@
         <activity
             android:name=".activities.SearchActivity"
             android:exported="false"
-            android:windowSoftInputMode="stateVisible" />
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".activities.ImageViewActivity"
             android:exported="false" />

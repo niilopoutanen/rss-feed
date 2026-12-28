@@ -220,6 +220,7 @@ public class DiscoverFragment extends Fragment implements View.OnClickListener {
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
             mlp.topMargin = insets.top;
+            mlp.bottomMargin = insets.bottom;
 
             v.setLayoutParams(mlp);
             return WindowInsetsCompat.CONSUMED;

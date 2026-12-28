@@ -39,7 +39,10 @@ public class SourceMigration {
             if (file != null && file.exists()) {
                 FileInputStream fis = context.openFileInput(filename);
                 HackedObjectInputStream ois = new HackedObjectInputStream(fis);
-                oldData = (List<Compatibility>) ois.readObject();
+                List<?> savedData = (List<?>) ois.readObject();
+                for(Object saved : savedData){
+                    oldData.add((Compatibility) saved);
+                }
                 ois.close();
                 fis.close();
             }

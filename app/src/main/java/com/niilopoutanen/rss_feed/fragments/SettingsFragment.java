@@ -156,7 +156,7 @@ public class SettingsFragment extends Fragment {
         ViewCompat.setOnApplyWindowInsetsListener(rootView.findViewById(R.id.settings_container), (v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
             int defaultPadding = PreferencesManager.dpToPx(10, context);
-            v.setPadding(defaultPadding, insets.top, defaultPadding, insets.bottom);
+            v.setPadding(defaultPadding, insets.top, defaultPadding, Math.max(insets.bottom, defaultPadding));
             return WindowInsetsCompat.CONSUMED;
         });
 

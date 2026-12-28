@@ -2,6 +2,7 @@ package com.niilopoutanen.rss_feed.splash;
 
 import android.os.Bundle;
 
+import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -18,6 +19,7 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         PreferencesManager.setSavedTheme(this, PreferencesManager.loadPreferences(this));
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_splash);
 
         next();

@@ -81,9 +81,10 @@ public class SourceFragment extends Fragment {
 
             int defaultPadding = PreferencesManager.dpToPx(10, context);
             int rightMax = maxOf(insets.right, cameraInsets.right, gestureInsets.right, defaultPadding);
-            int bottomMax = maxOf(insets.bottom, cameraInsets.bottom, gestureInsets.bottom);
+            int bottomMax = maxOf(insets.bottom, cameraInsets.bottom, gestureInsets.bottom, defaultPadding);
+            int addBtnSpace = bottomMax + PreferencesManager.dpToPx(66, context);
 
-            v.setPadding(maxOf(insets.left, defaultPadding, cameraInsets.left), maxOf(insets.top, cameraInsets.top, gestureInsets.top), maxOf(insets.right, defaultPadding, cameraInsets.right), 0);
+            v.setPadding(maxOf(insets.left, defaultPadding, cameraInsets.left), maxOf(insets.top, cameraInsets.top, gestureInsets.top), maxOf(insets.right, defaultPadding, cameraInsets.right), addBtnSpace);
 
 
             ViewGroup.MarginLayoutParams fabMlb = (ViewGroup.MarginLayoutParams) addBtn.getLayoutParams();

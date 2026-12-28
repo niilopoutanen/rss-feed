@@ -15,12 +15,14 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.ViewGroupCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.navigation.NavigationBarView;
+import com.google.android.material.navigationrail.NavigationRailView;
 import com.niilopoutanen.rss_feed.common.PreferencesManager;
 import com.niilopoutanen.rss_feed.common.R;
 import com.niilopoutanen.rss_feed.common.SeasonTheming;
@@ -116,11 +118,23 @@ public class MainActivity extends AppCompatActivity {
         });
 
         ViewGroup root = findViewById(R.id.activity_main_root);
+        ViewGroupCompat.installCompatInsetsDispatch(root);
         int orientation = getResources().getConfiguration().orientation;
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
             bottomNav.setPadding(insets.left, 0, insets.right, insets.bottom);
             return windowInsets;
+        });
+
+        boolean hasRail = bottomNav instanceof NavigationRailView;
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.frame_container), (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            if (hasRail) {
+                v.setPadding(0, 0, insets.right, 0);
+                return windowInsets.inset(insets.left, 0, insets.right, 0);
+            }
+            v.setPadding(insets.left, 0, insets.right, 0);
+            return windowInsets.inset(insets.left, 0, insets.right, insets.bottom);
         });
 
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {

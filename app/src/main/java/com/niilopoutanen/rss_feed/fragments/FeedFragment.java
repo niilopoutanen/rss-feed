@@ -190,7 +190,7 @@ public class FeedFragment extends Fragment {
                     recyclerView.getPaddingLeft(),
                     insets.top,
                     recyclerView.getPaddingRight(),
-                    recyclerView.getPaddingBottom());
+                    insets.bottom);
 
             swipeRefreshLayout.setProgressViewOffset(false, 0,insets.top);
             return WindowInsetsCompat.CONSUMED;

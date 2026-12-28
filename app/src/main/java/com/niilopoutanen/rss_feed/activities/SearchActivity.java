@@ -7,6 +7,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -34,6 +35,7 @@ public class SearchActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         PreferencesManager.setSavedTheme(this, PreferencesManager.loadPreferences(this));
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_search);
         searchRecyclerView = findViewById(R.id.search_recyclerview);
         searchRecyclerView.setLayoutManager(new LinearLayoutManager(this));

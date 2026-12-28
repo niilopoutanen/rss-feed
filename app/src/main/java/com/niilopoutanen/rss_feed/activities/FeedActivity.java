@@ -4,6 +4,9 @@ import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.niilopoutanen.rss_feed.common.PreferencesManager;
@@ -42,5 +45,11 @@ public class FeedActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
 
         setContentView(R.layout.activity_feed);
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.feedactivity_container), (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(insets.left, 0, insets.right, 0);
+            return windowInsets.inset(insets.left, 0, insets.right, 0);
+        });
     }
 }

@@ -82,9 +82,8 @@ public class SettingsDropDownFragment extends Fragment {
 
         ViewCompat.setOnApplyWindowInsetsListener(rootView.findViewById(R.id.dropdownsettings_base), (v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            mlp.topMargin = insets.top;
-            v.setLayoutParams(mlp);
+            int defaultPadding = PreferencesManager.dpToPx(10, context);
+            v.setPadding(defaultPadding, insets.top + defaultPadding, defaultPadding, insets.bottom + defaultPadding);
             return WindowInsetsCompat.CONSUMED;
         });
 
