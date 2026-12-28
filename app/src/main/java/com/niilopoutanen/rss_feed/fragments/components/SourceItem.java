@@ -133,6 +133,7 @@ public class SourceItem extends RecyclerView.ViewHolder {
 
                 AppRepository repository = new AppRepository(context);
                 repository.insert(source);
+                result.alreadyAdded = true;
                 Toast.makeText(v.getContext(), v.getContext().getString(R.string.sourceadded), Toast.LENGTH_LONG).show();
 
                 Drawable checkmark = AppCompatResources.getDrawable(context, R.drawable.icon_checkmark);

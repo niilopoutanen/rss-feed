@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -228,7 +229,15 @@ public class FeedFragment extends Fragment {
         ConnectivityManager connectionManager = context.getSystemService(ConnectivityManager.class);
         NetworkInfo currentNetwork = connectionManager.getActiveNetworkInfo();
         if (currentNetwork == null || !currentNetwork.isConnected()) {
-            showError(1);
+            List<Post> shownPosts = appViewModel.getPostCache();
+            if(shownPosts != null){
+                adapter.update(shownPosts);
+                swipeRefreshLayout.setRefreshing(false);
+                Toast.makeText(context, R.string.error_no_internet, Toast.LENGTH_SHORT).show();
+            }
+            else{
+                showError(1);
+            }
             return false;
         } else {
             return true;

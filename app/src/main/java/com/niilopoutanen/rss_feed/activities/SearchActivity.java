@@ -80,11 +80,12 @@ public class SearchActivity extends AppCompatActivity {
 
                 @Override
                 public void onError(RSSException e) {
-
+                    runOnUiThread(() -> loader.setVisibility(View.GONE));
                 }
             });
         } else {
             discoverResultAdapter.setResults(new ArrayList<>());
+            loader.setVisibility(View.GONE);
         }
     }
 }

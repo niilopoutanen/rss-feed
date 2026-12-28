@@ -143,7 +143,9 @@ public class FeedCard extends FeedItem{
         LinearLayout container = getContent().findViewById(R.id.feedcard_container);
         container.setOrientation(LinearLayout.HORIZONTAL);
 
-        TextView title = getContent().findViewById(R.id.feedcard_title);
-        title.setMaxLines(2);
+        if(!preferences.s_feedcard_full_titlevisible){
+            TextView title = getContent().findViewById(R.id.feedcard_title);
+            title.setMaxLines(2);
+        }
     }
 }

@@ -76,6 +76,7 @@ public class AddSourceFragment extends Fragment {
 
     private void saveData() {
         showError("");
+        addSourceButton.setEnabled(false);
         Activity activity = (Activity) context;
         if(progressBar != null) progressBar.setVisibility(View.VISIBLE);
         Source userInput = new Source();
@@ -196,6 +197,7 @@ public class AddSourceFragment extends Fragment {
 
     private void showError(String errorMessage) {
         progressBar.setVisibility(View.GONE);
+        addSourceButton.setEnabled(true);
         for (int i = 0; i < bottomContainer.getChildCount(); i++) {
             View childView = bottomContainer.getChildAt(i);
             if (childView != null && childView.getTag() != null && childView.getTag().equals("error-message")) {
