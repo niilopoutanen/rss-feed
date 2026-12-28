@@ -18,6 +18,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class WebUtils {
+    private static final int HTTP_TEMPORARY_REDIRECT = 307;
+    private static final int HTTP_PERMANENT_REDIRECT = 308;
+
     public static Document connect(URL url) throws IOException, RSSException {
         String result = fetch(url);
         // Return the fetched data as a JSoup document
@@ -56,6 +59,8 @@ public class WebUtils {
             String newUrl = connection.getHeaderField("Location");
             connection = (HttpURLConnection) new URL(newUrl).openConnection();
             connection.setRequestMethod("GET");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
             connection.connect();
         }
 
@@ -223,7 +228,9 @@ public class WebUtils {
         if (status != HttpURLConnection.HTTP_OK) {
             if (status == HttpURLConnection.HTTP_MOVED_TEMP
                     || status == HttpURLConnection.HTTP_MOVED_PERM
-                    || status == HttpURLConnection.HTTP_SEE_OTHER) {
+                    || status == HttpURLConnection.HTTP_SEE_OTHER
+                    || status == HTTP_TEMPORARY_REDIRECT
+                    || status == HTTP_PERMANENT_REDIRECT) {
                 redirect = true;
             }
             else{

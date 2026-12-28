@@ -51,6 +51,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 public class ArticleActivity extends AppCompatActivity {
+    private static final int MAX_SAVED_LENGTH = 100000;
     private LoadingIndicator articleLoader;
     private Post post;
     private ArticleView articleView;
@@ -312,7 +313,9 @@ public class ArticleActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putString("content", resultData);
+        if (resultData != null && resultData.length() <= MAX_SAVED_LENGTH) {
+            outState.putString("content", resultData);
+        }
     }
 
     @Override
