@@ -75,6 +75,24 @@ public class AtomParser extends ParserBase {
                 post.description = desc.text();
             }
 
+            Element mediaElement = itemElement.selectFirst("media|thumbnail");
+            if (isImage(mediaElement)) {
+                post.image = mediaElement.attr("url");
+            }
+
+            Element mediaImg = itemElement.selectFirst("media|content");
+            if (isImage(mediaImg) && post.image == null) {
+                post.image = mediaImg.attr("url");
+            }
+
+            if (contentElement != null && post.image == null) {
+                post.image = Parser.parseImage(contentElement);
+            }
+
+            if (summaryElement != null && post.image == null) {
+                post.image = Parser.parseImage(summaryElement);
+            }
+
             Element pubDate = itemElement.selectFirst("published");
             if (pubDate != null) {
                 post.pubDate = Parser.parseDate(pubDate.text());

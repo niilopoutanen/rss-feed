@@ -5,7 +5,9 @@ import com.niilopoutanen.rss_feed.parser.parsers.RssParser;
 import com.niilopoutanen.rss_feed.rss.Post;
 import com.niilopoutanen.rss_feed.rss.Source;
 
+import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 
 import java.net.URL;
 import java.time.ZonedDateTime;
@@ -16,8 +18,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class Parser {
     public Source source;
@@ -100,16 +100,22 @@ public class Parser {
 
         return null;
     }
-    public static String parsePattern(String raw, String attribute){
-        String regexPattern = attribute + "=\"(.*?)\"";
-        Pattern pattern = Pattern.compile(regexPattern);
-        Matcher matcher = pattern.matcher(raw);
 
-        if (matcher.find()) {
-            return matcher.group(1);
-        } else {
-            return "";
+    /**
+     * Finds the first image from the HTML content of an element
+     *
+     * @return URL of the image, null if there is none
+     */
+    public static String parseImage(Element content){
+        Element image = content.selectFirst("img[src^=http]");
+        if(image == null){
+            // HTML is usually stored as text
+            image = Jsoup.parse(content.text()).selectFirst("img[src^=http]");
         }
+        if(image == null){
+            return null;
+        }
+        return image.attr("src");
     }
 
     public static String trim(String original, int maxLength) {
