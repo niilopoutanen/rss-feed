@@ -129,7 +129,7 @@ public class Opml {
             String line = "";
             while ((line = reader.readLine()) != null)
             {
-                builder.append(line);
+                builder.append(line).append("\n");
             }
             reader.close();
 

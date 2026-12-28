@@ -66,7 +66,7 @@ public class WebUtils {
         StringBuilder result = new StringBuilder();
         String line;
         while ((line = reader.readLine()) != null) {
-            result.append(line);
+            result.append(line).append("\n");
         }
         // Close the input stream and disconnect the connection
         inputStream.close();
