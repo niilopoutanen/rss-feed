@@ -81,6 +81,10 @@ public class ArticleActivity extends AppCompatActivity {
             processArticle(post.link, new Callback<String>() {
                 @Override
                 public void onResult(String result) {
+                    if (result == null || result.isEmpty()) {
+                        initWebView(getString(R.string.error_notsupported));
+                        return;
+                    }
                     resultData = result;
                     initWebView(result);
                 }

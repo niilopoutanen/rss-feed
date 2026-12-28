@@ -85,10 +85,10 @@ public class Parser {
 
     public static Date parseDate(String dateString){
         List<DateTimeFormatter> formats = new ArrayList<>();
-        formats.add(DateTimeFormatter.ofPattern("E, d MMM yyyy HH:mm:ss Z", Locale.ENGLISH));
-        formats.add(DateTimeFormatter.ofPattern("E, d MMM yyyy HH:mm:ss zzz", Locale.ENGLISH));
-        formats.add(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX"));
-        formats.add(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH));
+        formats.add(DateTimeFormatter.ofPattern("[E, ]d MMM yyyy HH:mm[:ss] Z", Locale.ENGLISH));
+        formats.add(DateTimeFormatter.ofPattern("[E, ]d MMM yyyy HH:mm[:ss] zzz", Locale.ENGLISH));
+        formats.add(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        formats.add(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss[.SSS]Z"));
 
         for(DateTimeFormatter formatter : formats){
             try{

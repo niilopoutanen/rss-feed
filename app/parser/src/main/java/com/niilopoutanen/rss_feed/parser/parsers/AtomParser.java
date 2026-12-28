@@ -98,6 +98,11 @@ public class AtomParser extends ParserBase {
                 post.pubDate = Parser.parseDate(pubDate.text());
             }
 
+            Element updated = itemElement.selectFirst("updated");
+            if (updated != null && post.pubDate == null) {
+                post.pubDate = Parser.parseDate(updated.text());
+            }
+
             Elements author = itemElement.select("author");
             if (!author.isEmpty()) {
                 Element authorName = author.select("name").first();
