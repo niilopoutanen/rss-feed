@@ -83,7 +83,7 @@ public class ArticleActivity extends AppCompatActivity {
             processArticle(post.link, new Callback<String>() {
                 @Override
                 public void onResult(String result) {
-                    if (result == null || result.isEmpty()) {
+                    if (!hasContent(result)) {
                         initWebView(getString(R.string.error_notsupported));
                         return;
                     }
@@ -206,6 +206,14 @@ public class ArticleActivity extends AppCompatActivity {
             articleView.setLayoutParams(params);
             sheet.dismiss();
         });
+    }
+
+    private boolean hasContent(String html) {
+        if (html == null || html.isEmpty()) return false;
+
+        Document document = Jsoup.parse(html);
+        document.select("title").remove();
+        return document.hasText() || !document.select("img, iframe, video").isEmpty();
     }
 
     private void initWebView(String html) {
