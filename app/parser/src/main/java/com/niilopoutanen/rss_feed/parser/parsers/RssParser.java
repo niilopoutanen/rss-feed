@@ -97,34 +97,28 @@ public class RssParser extends ParserBase {
             }
 
             Element mediaElement = itemElement.selectFirst("media|thumbnail");
-            if (mediaElement != null) {
-                post.image = mediaElement.text();
+            if (isImage(mediaElement)) {
+                post.image = mediaElement.attr("url");
             }
 
             Element contentEncoded = itemElement.selectFirst("content|encoded");
             if (contentEncoded != null && post.image == null) {
-                int startIndex = contentEncoded.toString().indexOf("<img");
-                if (startIndex != -1 && post.image == null) {
-                    post.image = Parser.parsePattern(contentEncoded.toString(), "src");
-                }
+                post.image = Parser.parseImage(contentEncoded);
             }
 
             Element enclosure = itemElement.selectFirst("enclosure");
-            if (enclosure != null && !enclosure.attr("url").isEmpty() && post.image == null) {
+            if (isImage(enclosure) && post.image == null) {
                 post.image = enclosure.attr("url");
             }
 
             Element mediaImg = itemElement.selectFirst("media|content");
-            if(mediaImg != null && !mediaImg.attr("url").isEmpty() && post.image == null){
+            if(isImage(mediaImg) && post.image == null){
                 post.image = mediaImg.attr("url");
             }
 
 
             if (descElement != null && post.image == null) {
-                int startIndex = descElement.toString().indexOf("<img");
-                if (startIndex != -1 && post.image == null) {
-                    post.image = Parser.parsePattern(descElement.toString(), "src");
-                }
+                post.image = Parser.parseImage(descElement);
             }
 
             Elements categories = itemElement.select("category");
@@ -138,6 +132,7 @@ public class RssParser extends ParserBase {
                 post.author = source.title;
             }
 
+            post.description = Parser.trim(post.description, 300);
             posts.add(post);
         }
     }

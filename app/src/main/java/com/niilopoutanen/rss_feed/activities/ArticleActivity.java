@@ -1,5 +1,6 @@
 package com.niilopoutanen.rss_feed.activities;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,6 +15,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -49,6 +51,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 public class ArticleActivity extends AppCompatActivity {
+    private static final int MAX_SAVED_LENGTH = 100000;
     private LoadingIndicator articleLoader;
     private Post post;
     private ArticleView articleView;
@@ -81,6 +84,10 @@ public class ArticleActivity extends AppCompatActivity {
             processArticle(post.link, new Callback<String>() {
                 @Override
                 public void onResult(String result) {
+                    if (!hasContent(result)) {
+                        initWebView(getString(R.string.error_notsupported));
+                        return;
+                    }
                     resultData = result;
                     initWebView(result);
                 }
@@ -160,7 +167,11 @@ public class ArticleActivity extends AppCompatActivity {
             if(post.link != null && !post.link.isEmpty()){
                 Uri uri = Uri.parse(post.link);
                 if(uri != null){
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(this, getString(R.string.error_open_link), Toast.LENGTH_LONG).show();
+                    }
                 }
             }
 
@@ -196,6 +207,14 @@ public class ArticleActivity extends AppCompatActivity {
             articleView.setLayoutParams(params);
             sheet.dismiss();
         });
+    }
+
+    private boolean hasContent(String html) {
+        if (html == null || html.isEmpty()) return false;
+
+        Document document = Jsoup.parse(html);
+        document.select("title").remove();
+        return document.hasText() || !document.select("img, iframe, video").isEmpty();
     }
 
     private void initWebView(String html) {
@@ -250,10 +269,8 @@ public class ArticleActivity extends AppCompatActivity {
         webView.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, screenHeight));
 
 
-        cancel.setOnClickListener(view -> {
-            webViewSheet.cancel();
-            webView.destroy();
-        });
+        cancel.setOnClickListener(view -> webViewSheet.cancel());
+        webViewSheet.setOnDismissListener(dialog -> webView.destroy());
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -279,7 +296,7 @@ public class ArticleActivity extends AppCompatActivity {
         executor.execute(() -> {
             try {
                 URL urlObject = new URL(url);
-                String html = WebUtils.connect(urlObject).toString();
+                String html = WebUtils.connectRaw(urlObject);
 
                 Readability4J readability = new Readability4J(url, html);
                 Article article = readability.parse();
@@ -296,7 +313,9 @@ public class ArticleActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putString("content", resultData);
+        if (resultData != null && resultData.length() <= MAX_SAVED_LENGTH) {
+            outState.putString("content", resultData);
+        }
     }
 
     @Override

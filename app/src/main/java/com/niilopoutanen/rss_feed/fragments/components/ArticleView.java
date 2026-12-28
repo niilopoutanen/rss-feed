@@ -9,6 +9,7 @@ import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
 
+import com.niilopoutanen.rss_feed.BuildConfig;
 import com.niilopoutanen.rss_feed.activities.ImageViewActivity;
 import com.niilopoutanen.rss_feed.common.PreferencesManager;
 import com.niilopoutanen.rss_feed.common.R;
@@ -42,11 +43,13 @@ public class ArticleView extends WebView {
     private void init() {
         WebSettings webSettings = getSettings();
         webSettings.setJavaScriptEnabled(true);
-        setWebContentsDebuggingEnabled(true);
+        setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         addJavascriptInterface(this, "Android");
     }
 
     public void loadDocument(Document document, Post post) {
+        Element title = document.selectFirst("h1");
+
         if (PreferencesManager.loadPreferences(context).s_article_show_categories && !post.getCategories().isEmpty()) {
             Element container = new Element("div");
             container.id("rssfeed-categories");
@@ -54,20 +57,18 @@ public class ArticleView extends WebView {
             for (String category : post.getCategories()) {
                 container.appendChild(createCategory(category));
             }
-            Elements titles = document.select("h1");
-            if (!titles.isEmpty()) {
-                Element title = titles.first();
-                if (title != null) {
-                    title.after(createSection(null, container));
-
-                    Element author = new Element("p");
-                    author.text(post.author);
-                    author.addClass("author");
-                    title.after(author);
-                }
+            if (title != null) {
+                title.after(createSection(null, container));
             } else {
                 document.prependChild(createSection(null, container));
             }
+        }
+
+        if (title != null && post.author != null && !post.author.isEmpty()) {
+            Element author = new Element("p");
+            author.text(post.author);
+            author.addClass("author");
+            title.after(author);
         }
 
         Element head = document.head();

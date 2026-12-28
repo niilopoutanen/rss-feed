@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.ActivityOptions;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -110,7 +111,7 @@ public class DiscoverFragment extends Fragment implements View.OnClickListener {
 
             @Override
             public void onError(RSSException e) {
-
+                ((Activity) context).runOnUiThread(() -> progressBar.setVisibility(View.GONE));
             }
         });
     }
@@ -136,12 +137,13 @@ public class DiscoverFragment extends Fragment implements View.OnClickListener {
             }
 
             try {
-                URL queryUrl = new URL(FEEDLY_ENDPOINT + query + "&count=" + FEEDLY_ENDPOINT_FETCHCOUNT + "&locale=en");
+                URL queryUrl = new URL(FEEDLY_ENDPOINT + Uri.encode(query) + "&count=" + FEEDLY_ENDPOINT_FETCHCOUNT + "&locale=en");
                 String result = WebUtils.connectRaw(queryUrl);
                 List<FeedResult> results = FeedResult.parseResult(new JSONObject(result));
                 callBack.onResult(results);
             } catch (Exception e) {
                 FirebaseCrashlytics.getInstance().recordException(e);
+                callBack.onError(new RSSException(e.getMessage()));
             }
 
         });

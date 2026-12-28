@@ -49,6 +49,7 @@ public class SourceItem extends RecyclerView.ViewHolder {
         icon = itemView.findViewById(R.id.source_item_icon);
         button = itemView.findViewById(R.id.source_item_button);
         container = itemView;
+        createIcon();
     }
 
     public static SourceItem create(ViewGroup parent) {
@@ -81,7 +82,6 @@ public class SourceItem extends RecyclerView.ViewHolder {
 
     private void initButton(Source source, FragmentManager manager) {
         Drawable edit = AppCompatResources.getDrawable(context, R.drawable.icon_edit);
-        createIcon();
         setIcon(edit);
 
         container.setOnClickListener(v -> {
@@ -123,8 +123,6 @@ public class SourceItem extends RecyclerView.ViewHolder {
     }
 
     private void initButton(FeedResult result) {
-        createIcon();
-
         Drawable plus = AppCompatResources.getDrawable(context, R.drawable.icon_plus);
 
         setIcon(plus);
@@ -135,6 +133,7 @@ public class SourceItem extends RecyclerView.ViewHolder {
 
                 AppRepository repository = new AppRepository(context);
                 repository.insert(source);
+                result.alreadyAdded = true;
                 Toast.makeText(v.getContext(), v.getContext().getString(R.string.sourceadded), Toast.LENGTH_LONG).show();
 
                 Drawable checkmark = AppCompatResources.getDrawable(context, R.drawable.icon_checkmark);

@@ -163,6 +163,7 @@ public class PreferencesManager {
      * @param view View to target
      */
     public static void vibrate(View view) {
+        if(!getBooleanPreference(SP_HAPTICS, PREFS_FUNCTIONALITY, SP_HAPTICS_DEFAULT, view.getContext())) return;
         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
 

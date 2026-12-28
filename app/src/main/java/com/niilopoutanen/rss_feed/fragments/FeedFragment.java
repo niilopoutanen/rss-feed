@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -99,13 +100,24 @@ public class FeedFragment extends Fragment {
         update();
     }
     public void update() {
+        if(appViewModel.isCacheFresh(sources)){
+            adapter.update(appViewModel.getPostCache());
+            return;
+        }
+        load();
+    }
+
+    private void load() {
         if (!isValid(sources)) return;
         swipeRefreshLayout.setRefreshing(true);
+        List<Post> shownPosts = appViewModel.getPostCache();
+        List<String> urls = appViewModel.getVisibleUrls(sources);
+        if(shownPosts != null){
+            adapter.update(shownPosts);
+        }
+
         Executor executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
-            if(appViewModel.getPostCache() != null){
-                adapter.update(appViewModel.getPostCache());
-            }
             List<Post> posts;
             if(type == FEED_TYPE.TYPE_SINGLE){
                 Parser parser = new Parser();
@@ -115,13 +127,14 @@ public class FeedFragment extends Fragment {
             else{
                 posts = Parser.loadMultiple(sources);
             }
-            if(appViewModel.isCacheOutdated(posts)){
-                ((Activity) context).runOnUiThread(() -> {
-                    appViewModel.setPostCache(posts);
+            boolean changed = shownPosts != appViewModel.getPostCache() || appViewModel.isCacheOutdated(posts);
+            ((Activity) context).runOnUiThread(() -> {
+                appViewModel.setPostCache(posts, urls);
+                if(changed){
                     adapter.update(posts);
-                });
-            }
-            swipeRefreshLayout.setRefreshing(false);
+                }
+                swipeRefreshLayout.setRefreshing(false);
+            });
         });
 
         Bundle params = new Bundle();
@@ -199,7 +212,7 @@ public class FeedFragment extends Fragment {
 
         swipeRefreshLayout.setColorSchemeColors(PreferencesManager.getAccentColor(context));
         swipeRefreshLayout.setProgressBackgroundColorSchemeColor(rootView.getContext().getColor(R.color.element));
-        swipeRefreshLayout.setOnRefreshListener(this::update);
+        swipeRefreshLayout.setOnRefreshListener(this::load);
 
 
         return rootView;
@@ -216,7 +229,15 @@ public class FeedFragment extends Fragment {
         ConnectivityManager connectionManager = context.getSystemService(ConnectivityManager.class);
         NetworkInfo currentNetwork = connectionManager.getActiveNetworkInfo();
         if (currentNetwork == null || !currentNetwork.isConnected()) {
-            showError(1);
+            List<Post> shownPosts = appViewModel.getPostCache();
+            if(shownPosts != null){
+                adapter.update(shownPosts);
+                swipeRefreshLayout.setRefreshing(false);
+                Toast.makeText(context, R.string.error_no_internet, Toast.LENGTH_SHORT).show();
+            }
+            else{
+                showError(1);
+            }
             return false;
         } else {
             return true;

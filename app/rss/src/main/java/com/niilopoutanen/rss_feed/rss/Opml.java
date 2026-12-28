@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.text.TextUtils;
 
 import androidx.activity.result.ActivityResult;
 
@@ -42,9 +43,14 @@ public class Opml {
 
         sources.forEach(source ->
                 content.append(String.format("    <outline text=\"%s\" type=\"rss\" xmlUrl=\"%s\" description=\"%s\" />\n",
-                        source.title, source.url, source.description)));
+                        escape(source.title), escape(source.url), escape(source.description))));
 
         return String.format("%s\n%s", XML_HEADER, String.format(TEMPLATE, content));
+    }
+
+    private static String escape(String text) {
+        if(text == null) return "";
+        return TextUtils.htmlEncode(text);
     }
 
     public static List<Source> decode(String content) {
@@ -129,7 +135,7 @@ public class Opml {
             String line = "";
             while ((line = reader.readLine()) != null)
             {
-                builder.append(line);
+                builder.append(line).append("\n");
             }
             reader.close();
 

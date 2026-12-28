@@ -5,7 +5,9 @@ import com.niilopoutanen.rss_feed.parser.parsers.RssParser;
 import com.niilopoutanen.rss_feed.rss.Post;
 import com.niilopoutanen.rss_feed.rss.Source;
 
+import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 
 import java.net.URL;
 import java.time.ZonedDateTime;
@@ -16,10 +18,12 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class Parser {
+    private static final int MAX_SIMULTANEOUS_LOADS = 4;
     public Source source;
     public List<Post> posts = new ArrayList<>();
 
@@ -56,11 +60,26 @@ public class Parser {
     }
     public static List<Post> loadMultiple(List<Source> sources){
         List<Post> posts = new ArrayList<>();
+        List<Future<List<Post>>> results = new ArrayList<>();
+        ExecutorService executor = Executors.newFixedThreadPool(MAX_SIMULTANEOUS_LOADS);
+
         for(Source source : sources){
             if(source == null || !source.visible) continue;
-            Parser parser = new Parser();
-            parser.load(source.url);
-            posts.addAll(parser.posts);
+            results.add(executor.submit(() -> {
+                Parser parser = new Parser();
+                parser.load(source.url);
+                return parser.posts;
+            }));
+        }
+        executor.shutdown();
+
+        for(Future<List<Post>> result : results){
+            try{
+                posts.addAll(result.get());
+            }
+            catch (Exception e){
+                e.printStackTrace();
+            }
         }
         Collections.sort(posts);
         return posts;
@@ -85,10 +104,10 @@ public class Parser {
 
     public static Date parseDate(String dateString){
         List<DateTimeFormatter> formats = new ArrayList<>();
-        formats.add(DateTimeFormatter.ofPattern("E, d MMM yyyy HH:mm:ss Z", Locale.ENGLISH));
-        formats.add(DateTimeFormatter.ofPattern("E, d MMM yyyy HH:mm:ss zzz", Locale.ENGLISH));
-        formats.add(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX"));
-        formats.add(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss Z", Locale.ENGLISH));
+        formats.add(DateTimeFormatter.ofPattern("[E, ]d MMM yyyy HH:mm[:ss] Z", Locale.ENGLISH));
+        formats.add(DateTimeFormatter.ofPattern("[E, ]d MMM yyyy HH:mm[:ss] zzz", Locale.ENGLISH));
+        formats.add(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        formats.add(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss[.SSS]Z"));
 
         for(DateTimeFormatter formatter : formats){
             try{
@@ -100,16 +119,22 @@ public class Parser {
 
         return null;
     }
-    public static String parsePattern(String raw, String attribute){
-        String regexPattern = attribute + "=\"(.*?)\"";
-        Pattern pattern = Pattern.compile(regexPattern);
-        Matcher matcher = pattern.matcher(raw);
 
-        if (matcher.find()) {
-            return matcher.group(1);
-        } else {
-            return "";
+    /**
+     * Finds the first image from the HTML content of an element
+     *
+     * @return URL of the image, null if there is none
+     */
+    public static String parseImage(Element content){
+        Element image = content.selectFirst("img[src^=http]");
+        if(image == null){
+            // HTML is usually stored as text
+            image = Jsoup.parse(content.text()).selectFirst("img[src^=http]");
         }
+        if(image == null){
+            return null;
+        }
+        return image.attr("src");
     }
 
     public static String trim(String original, int maxLength) {

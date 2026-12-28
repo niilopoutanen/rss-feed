@@ -21,5 +21,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
+-keep class com.niilopoutanen.rss_feed.database.compatibility.SourceMigration$Compatibility { *; }
+
 -dontwarn org.slf4j.impl.StaticLoggerBinder
 

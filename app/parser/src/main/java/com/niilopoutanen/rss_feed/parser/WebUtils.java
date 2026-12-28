@@ -4,19 +4,23 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class WebUtils {
+    private static final int HTTP_TEMPORARY_REDIRECT = 307;
+    private static final int HTTP_PERMANENT_REDIRECT = 308;
+
     public static Document connect(URL url) throws IOException, RSSException {
         String result = fetch(url);
         // Return the fetched data as a JSoup document
@@ -55,6 +59,8 @@ public class WebUtils {
             String newUrl = connection.getHeaderField("Location");
             connection = (HttpURLConnection) new URL(newUrl).openConnection();
             connection.setRequestMethod("GET");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
             connection.connect();
         }
 
@@ -62,18 +68,52 @@ public class WebUtils {
         InputStream inputStream = connection.getInputStream();
 
         // Read the input stream and convert it to a string
-        BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-        StringBuilder result = new StringBuilder();
-        String line;
-        while ((line = reader.readLine()) != null) {
-            result.append(line);
+        ByteArrayOutputStream result = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int length;
+        while ((length = inputStream.read(buffer)) != -1) {
+            result.write(buffer, 0, length);
         }
+        byte[] data = result.toByteArray();
+        Charset charset = getCharset(connection.getContentType(), data);
+
         // Close the input stream and disconnect the connection
         inputStream.close();
         connection.disconnect();
 
-        return result.toString();
+        return new String(data, charset);
     }
+
+    private static Charset getCharset(String contentType, byte[] data) {
+        String name = findCharset(contentType);
+        if (name == null) {
+            String start = new String(data, 0, Math.min(data.length, 1024), StandardCharsets.ISO_8859_1);
+            name = findCharset(start);
+
+            if (name == null || name.toUpperCase().startsWith("UTF-16")) {
+                return StandardCharsets.UTF_8;
+            }
+        }
+
+        try {
+            return Charset.forName(name);
+        } catch (IllegalArgumentException e) {
+            return StandardCharsets.UTF_8;
+        }
+    }
+
+    private static String findCharset(String text) {
+        if (text == null) {
+            return null;
+        }
+        Pattern pattern = Pattern.compile("(charset|encoding)\\s*=\\s*[\"']?([\\w-]+)", Pattern.CASE_INSENSITIVE);
+        Matcher matcher = pattern.matcher(text);
+        if (matcher.find()) {
+            return matcher.group(2);
+        }
+        return null;
+    }
+
     public static boolean rssExists(URL url) throws IOException {
         HttpURLConnection.setFollowRedirects(false);
         HttpURLConnection httpURLConnection = (HttpURLConnection) url.openConnection();
@@ -188,7 +228,9 @@ public class WebUtils {
         if (status != HttpURLConnection.HTTP_OK) {
             if (status == HttpURLConnection.HTTP_MOVED_TEMP
                     || status == HttpURLConnection.HTTP_MOVED_PERM
-                    || status == HttpURLConnection.HTTP_SEE_OTHER) {
+                    || status == HttpURLConnection.HTTP_SEE_OTHER
+                    || status == HTTP_TEMPORARY_REDIRECT
+                    || status == HTTP_PERMANENT_REDIRECT) {
                 redirect = true;
             }
             else{

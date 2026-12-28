@@ -23,7 +23,7 @@ public class FeedData{
         }
         else{
             for (Post post : posts) {
-                if (post.title.toLowerCase().contains(query.toLowerCase())) {
+                if (post.title != null && post.title.toLowerCase().contains(query.toLowerCase())) {
                     filteredList.add(post);
                 }
             }

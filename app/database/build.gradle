@@ -4,7 +4,11 @@ plugins {
 
 android {
     namespace 'com.niilopoutanen.rss_feed.database'
-    compileSdk 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         minSdk 26
@@ -22,10 +26,10 @@ android {
 }
 
 dependencies {
-    implementation "androidx.room:room-runtime:2.7.2"
-    annotationProcessor "androidx.room:room-compiler:2.8.4"
+    implementation "androidx.room:room-runtime:2.8.5"
+    annotationProcessor "androidx.room:room-compiler:2.8.5"
 
-    implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation 'com.google.android.material:material:1.14.0-beta01'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.material:material:1.14.0'
     implementation project(':app:rss')
 }

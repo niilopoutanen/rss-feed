@@ -24,6 +24,7 @@ import java.util.function.Consumer;
 public class SearchBar extends LinearLayout {
     private EditText searchField;
     private TextView closeToggle;
+    private TextWatcher queryListener;
     public SearchBar(Context context) {
         super(context);
         init();
@@ -119,7 +120,10 @@ public class SearchBar extends LinearLayout {
 
     public void setQueryHandler(Consumer<String> queryHandler){
         if(searchField == null) return;
-        searchField.addTextChangedListener(new TextWatcher() {
+        if(queryListener != null){
+            searchField.removeTextChangedListener(queryListener);
+        }
+        queryListener = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
@@ -136,7 +140,8 @@ public class SearchBar extends LinearLayout {
                     onStateUpdate(false, false);
                 }
             }
-        });
+        };
+        searchField.addTextChangedListener(queryListener);
     }
 
     private void onStateUpdate(Boolean toggleVisible, Boolean resetField){

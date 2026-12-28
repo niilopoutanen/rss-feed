@@ -21,6 +21,7 @@
     <string name="error_no_write_access">You have not granted write permissions to the app.</string>
     <string name="error_no_email_found">No email app was found. Send feedback to niilo.poutanen@gmail.com</string>
     <string name="error_post_no_url">Unable to open article. This post has no URL attached to it.</string>
+    <string name="error_open_link">No app was found to open this link.</string>
     <string name="error_feed_format">No valid RSS format detected.</string>
 
     <string name="error_export_sources">Error exporting sources.</string>

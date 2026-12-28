@@ -1,5 +1,6 @@
 package com.niilopoutanen.rss_feed.fragments.components.feed;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -43,7 +44,12 @@ public class FeedCard extends FeedItem{
             if(preferences.s_articlesinbrowser){
                 Intent browserIntent = new Intent(Intent.ACTION_VIEW);
                 browserIntent.setData(Uri.parse(clicked.link));
-                context.startActivity(browserIntent);
+                try{
+                    context.startActivity(browserIntent);
+                }
+                catch (ActivityNotFoundException e){
+                    Toast.makeText(context, R.string.error_open_link, Toast.LENGTH_LONG).show();
+                }
             }
             else{
                 Intent articleIntent = new Intent(context, ArticleActivity.class);
@@ -65,6 +71,7 @@ public class FeedCard extends FeedItem{
 
             if (post.title != null && !post.title.isEmpty() && preferences.s_feedcard_titlevisible) {
                 title.setText(post.title);
+                title.setVisibility(View.VISIBLE);
                 if(preferences.s_feedcard_full_titlevisible){
                     title.setMaxLines(Integer.MAX_VALUE);
                 }
@@ -74,25 +81,34 @@ public class FeedCard extends FeedItem{
 
             if (post.description != null && !post.description.isEmpty() && preferences.s_feedcard_descvisible) {
                 description.setText(post.description);
+                description.setVisibility(View.VISIBLE);
             } else {
                 description.setVisibility(View.GONE);
             }
 
             if (post.pubDate != null && preferences.s_feedcard_datevisible) {
                 date.setText(PreferencesManager.formatDate(post.pubDate, preferences.s_feedcard_datestyle, context));
+                date.setVisibility(View.VISIBLE);
             } else {
                 date.setVisibility(View.GONE);
             }
 
             if (post.author != null && !post.author.isEmpty() && preferences.s_feedcard_authorvisible) {
                 author.setText(post.author);
+                author.setVisibility(View.VISIBLE);
             } else {
                 author.setVisibility(View.GONE);
             }
 
             if (post.image != null && !post.image.isEmpty() && preferences.s_feedcardstyle != Preferences.FeedCardStyle.NONE) {
+                image.setVisibility(View.VISIBLE);
+                getContent().findViewById(R.id.feedcard_image_container).setVisibility(View.VISIBLE);
+                int imageWidth = PreferencesManager.getImageWidth(PreferencesManager.FEED_IMAGE_LARGE_FULLSCREEN, context);
+                if (preferences.s_feedcardstyle == Preferences.FeedCardStyle.SMALL) {
+                    imageWidth = PreferencesManager.getImageWidth(PreferencesManager.FEED_IMAGE_SMALL, context) * 2;
+                }
                 RequestCreator requestCreator = Picasso.get().load(post.image)
-                        .resize(2048, 0)
+                        .resize(imageWidth, 0)
                         .onlyScaleDown();
                 if (!preferences.s_imagecache) {
                     requestCreator.networkPolicy(NetworkPolicy.NO_STORE);
@@ -127,7 +143,9 @@ public class FeedCard extends FeedItem{
         LinearLayout container = getContent().findViewById(R.id.feedcard_container);
         container.setOrientation(LinearLayout.HORIZONTAL);
 
-        TextView title = getContent().findViewById(R.id.feedcard_title);
-        title.setMaxLines(2);
+        if(!preferences.s_feedcard_full_titlevisible){
+            TextView title = getContent().findViewById(R.id.feedcard_title);
+            title.setMaxLines(2);
+        }
     }
 }

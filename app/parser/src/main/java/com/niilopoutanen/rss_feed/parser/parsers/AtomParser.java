@@ -21,7 +21,7 @@ public class AtomParser extends ParserBase {
             source.title = titleElement.text();
         }
 
-        Element link = channel.selectFirst("link");
+        Element link = findLink(channel);
         if(link != null){
             source.home = link.attr("href");
         }
@@ -50,7 +50,7 @@ public class AtomParser extends ParserBase {
                 post.title = titleElement.text();
             }
 
-            Element linkElement = itemElement.selectFirst("link");
+            Element linkElement = findLink(itemElement);
             if (linkElement != null) {
                 post.link = linkElement.attr("href");
             }
@@ -75,9 +75,32 @@ public class AtomParser extends ParserBase {
                 post.description = desc.text();
             }
 
+            Element mediaElement = itemElement.selectFirst("media|thumbnail");
+            if (isImage(mediaElement)) {
+                post.image = mediaElement.attr("url");
+            }
+
+            Element mediaImg = itemElement.selectFirst("media|content");
+            if (isImage(mediaImg) && post.image == null) {
+                post.image = mediaImg.attr("url");
+            }
+
+            if (contentElement != null && post.image == null) {
+                post.image = Parser.parseImage(contentElement);
+            }
+
+            if (summaryElement != null && post.image == null) {
+                post.image = Parser.parseImage(summaryElement);
+            }
+
             Element pubDate = itemElement.selectFirst("published");
             if (pubDate != null) {
                 post.pubDate = Parser.parseDate(pubDate.text());
+            }
+
+            Element updated = itemElement.selectFirst("updated");
+            if (updated != null && post.pubDate == null) {
+                post.pubDate = Parser.parseDate(updated.text());
             }
 
             Elements author = itemElement.select("author");
@@ -100,8 +123,20 @@ public class AtomParser extends ParserBase {
                 post.author = source.title;
             }
 
+            post.description = Parser.trim(post.description, 300);
             posts.add(post);
         }
+    }
+
+    private Element findLink(Element parent){
+        Element link = parent.selectFirst("> link[rel=alternate]");
+        if(link == null){
+            link = parent.selectFirst("> link:not([rel])");
+        }
+        if(link == null){
+            link = parent.selectFirst("> link");
+        }
+        return link;
     }
 
 }
