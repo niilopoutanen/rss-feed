@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable;
 import android.media.Image;
 import android.util.AttributeSet;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -13,6 +14,7 @@ import android.widget.TextView;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.res.ResourcesCompat;
 
+import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
 public class IconView extends CardView {
@@ -64,26 +66,43 @@ public class IconView extends CardView {
         onResourceSet();
     }
     public void setResource(String url){
-        if(url == null || url.isEmpty()) return;
         if(icon == null) return;
-        Picasso.get().load(url).into(icon);
+        clearResource();
 
-        onResourceSet();
+        if(url == null || url.isEmpty()) return;
+        Picasso.get().load(url).into(icon, new Callback() {
+            @Override
+            public void onSuccess() {
+                onResourceSet();
+            }
+
+            @Override
+            public void onError(Exception e) {}
+        });
     }
     public void setName(String nameStr){
-        if(nameStr == null || nameStr.isEmpty()) return;
-        if(icon == null || icon.getDrawable() != null) return;
         if(name == null) return;
+        if(nameStr == null || nameStr.isEmpty()){
+            name.setText("");
+            return;
+        }
 
         name.setText(nameStr.substring(0,1));
     }
 
     private void onResourceSet(){
         if(name != null){
-            removeView(name);
-            name = null;
+            name.setVisibility(View.GONE);
         }
         setCardBackgroundColor(getContext().getColor(android.R.color.transparent));
+    }
+    private void clearResource(){
+        Picasso.get().cancelRequest(icon);
+        icon.setImageDrawable(null);
+        if(name != null){
+            name.setVisibility(View.VISIBLE);
+        }
+        setCardBackgroundColor(getContext().getColor(R.color.surface));
     }
     private static double calculateShapeRadius(int width){
         double radiusPercentage = 25;

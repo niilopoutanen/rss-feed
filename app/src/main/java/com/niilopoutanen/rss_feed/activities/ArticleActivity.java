@@ -1,5 +1,6 @@
 package com.niilopoutanen.rss_feed.activities;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,6 +15,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -164,7 +166,11 @@ public class ArticleActivity extends AppCompatActivity {
             if(post.link != null && !post.link.isEmpty()){
                 Uri uri = Uri.parse(post.link);
                 if(uri != null){
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(this, getString(R.string.error_open_link), Toast.LENGTH_LONG).show();
+                    }
                 }
             }
 
@@ -283,7 +289,7 @@ public class ArticleActivity extends AppCompatActivity {
         executor.execute(() -> {
             try {
                 URL urlObject = new URL(url);
-                String html = WebUtils.connect(urlObject).toString();
+                String html = WebUtils.connectRaw(urlObject);
 
                 Readability4J readability = new Readability4J(url, html);
                 Article article = readability.parse();

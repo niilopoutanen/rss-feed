@@ -54,7 +54,7 @@ public class FeedFinder {
             Document document = WebUtils.connect(url);
             Elements links = document.select("link[type=application/rss+xml]");
             if(links.size() > 0){
-                result = new URL(links.get(0).attr("href"));
+                result = new URL(url, links.get(0).attr("href"));
             }
             else{
                 fallback();
@@ -101,6 +101,7 @@ public class FeedFinder {
                 boolean feedExists = WebUtils.isRss(document) || WebUtils.isAtom(document);
                 if (feedExists && urlExists) {
                     this.result = url;
+                    return;
                 }
             }
             catch (Exception ignored) {

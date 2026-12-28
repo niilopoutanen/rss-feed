@@ -1,5 +1,6 @@
 package com.niilopoutanen.rss_feed.fragments.components.feed;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -8,6 +9,7 @@ import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.niilopoutanen.rss_feed.common.IconView;
 import com.niilopoutanen.rss_feed.common.R;
@@ -54,7 +56,12 @@ public class ExtendedHeader extends FeedItem{
                 if(source.home == null || source.home.isEmpty()) return;
                 Intent browserIntent = new Intent(Intent.ACTION_VIEW);
                 browserIntent.setData(Uri.parse(source.home));
-                context.startActivity(browserIntent);
+                try{
+                    context.startActivity(browserIntent);
+                }
+                catch (ActivityNotFoundException e){
+                    Toast.makeText(context, R.string.error_open_link, Toast.LENGTH_LONG).show();
+                }
             });
 
             if(messageBridge != null){

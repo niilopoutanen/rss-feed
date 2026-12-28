@@ -60,10 +60,12 @@ public class ArticleView extends WebView {
                 if (title != null) {
                     title.after(createSection(null, container));
 
-                    Element author = new Element("p");
-                    author.text(post.author);
-                    author.addClass("author");
-                    title.after(author);
+                    if (post.author != null) {
+                        Element author = new Element("p");
+                        author.text(post.author);
+                        author.addClass("author");
+                        title.after(author);
+                    }
                 }
             } else {
                 document.prependChild(createSection(null, container));

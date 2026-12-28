@@ -40,7 +40,7 @@ public class IconFinder {
             Document doc = WebUtils.connect(homePage);
             Elements links = doc.select("link[href~=.*\\.(png|webp|jpg|jpeg)][rel~=icon|apple-touch-icon|shortcut icon]");
             if (links.isEmpty()) {
-                links = doc.select("meta[property~=og:image], meta[name~=twitter:image]");
+                links = doc.select("meta[property=og:image], meta[name=twitter:image]");
             }
             if(existingURLs != null){
                 for (String iconUrl : existingURLs){
@@ -56,12 +56,12 @@ public class IconFinder {
 
             String iconUrl = getLargestSize(links);
 
-            // Make sure the icon url is not relative
-            if(!iconUrl.startsWith("http")){
-                iconUrl = homePage.toString() + iconUrl;
+            if(iconUrl == null || iconUrl.isEmpty()){
+                return null;
             }
 
-            return iconUrl;
+            // Make sure the icon url is not relative
+            return new URL(homePage, iconUrl).toString();
         }
         catch (Exception e) {
             return null;
@@ -93,7 +93,12 @@ public class IconFinder {
 
             if(size >= maxRes){
                 maxRes = size;
-                largestUrl = attributes.get("href");
+                if(element.tagName().equals("meta")){
+                    largestUrl = attributes.get("content");
+                }
+                else{
+                    largestUrl = attributes.get("href");
+                }
             }
         }
         return largestUrl;

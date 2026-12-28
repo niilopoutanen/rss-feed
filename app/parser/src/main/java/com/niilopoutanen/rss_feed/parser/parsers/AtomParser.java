@@ -21,7 +21,7 @@ public class AtomParser extends ParserBase {
             source.title = titleElement.text();
         }
 
-        Element link = channel.selectFirst("link");
+        Element link = findLink(channel);
         if(link != null){
             source.home = link.attr("href");
         }
@@ -50,7 +50,7 @@ public class AtomParser extends ParserBase {
                 post.title = titleElement.text();
             }
 
-            Element linkElement = itemElement.selectFirst("link");
+            Element linkElement = findLink(itemElement);
             if (linkElement != null) {
                 post.link = linkElement.attr("href");
             }
@@ -125,6 +125,17 @@ public class AtomParser extends ParserBase {
 
             posts.add(post);
         }
+    }
+
+    private Element findLink(Element parent){
+        Element link = parent.selectFirst("> link[rel=alternate]");
+        if(link == null){
+            link = parent.selectFirst("> link:not([rel])");
+        }
+        if(link == null){
+            link = parent.selectFirst("> link");
+        }
+        return link;
     }
 
 }

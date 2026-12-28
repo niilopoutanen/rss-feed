@@ -46,6 +46,8 @@ public class ImageViewActivity extends AppCompatActivity {
     Bitmap bitmap;
     TouchImageView imageView;
     RelativeLayout container;
+    private Target imageTarget;
+    private Target saveTarget;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,7 +66,7 @@ public class ImageViewActivity extends AppCompatActivity {
         }
         container = findViewById(R.id.imageview_container);
         imageView = findViewById(R.id.imageview);
-        Target target = new Target() {
+        imageTarget = new Target() {
             @Override
             public void onBitmapLoaded(Bitmap bm, Picasso.LoadedFrom from) {
                 bitmap = bm;
@@ -79,9 +81,9 @@ public class ImageViewActivity extends AppCompatActivity {
 
         };
         if (PreferencesManager.loadPreferences(this).s_imagecache) {
-            Picasso.get().load(url).into(target);
+            Picasso.get().load(url).into(imageTarget);
         } else {
-            Picasso.get().load(url).networkPolicy(NetworkPolicy.NO_STORE).into(target);
+            Picasso.get().load(url).networkPolicy(NetworkPolicy.NO_STORE).into(imageTarget);
         }
 
         Bundle params = new Bundle();
@@ -124,7 +126,7 @@ public class ImageViewActivity extends AppCompatActivity {
 
         if (bitmap == null) {
             String finalFilename = filename;
-            Target target = new Target() {
+            saveTarget = new Target() {
                 @Override
                 public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom from) {
                     saveToGallery(bitmap, finalFilename);
@@ -141,9 +143,9 @@ public class ImageViewActivity extends AppCompatActivity {
                 }
             };
             if (PreferencesManager.loadPreferences(this).s_imagecache) {
-                Picasso.get().load(url).into(target);
+                Picasso.get().load(url).into(saveTarget);
             } else {
-                Picasso.get().load(url).networkPolicy(NetworkPolicy.NO_STORE).into(target);
+                Picasso.get().load(url).networkPolicy(NetworkPolicy.NO_STORE).into(saveTarget);
 
             }
         } else {

@@ -49,6 +49,7 @@ public class SourceMigration {
 
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
+            return null;
         }
 
         return oldData;

@@ -121,7 +121,7 @@ public class FeedFragment extends Fragment {
                     adapter.update(posts);
                 });
             }
-            swipeRefreshLayout.setRefreshing(false);
+            ((Activity) context).runOnUiThread(() -> swipeRefreshLayout.setRefreshing(false));
         });
 
         Bundle params = new Bundle();
