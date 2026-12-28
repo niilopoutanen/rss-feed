@@ -65,6 +65,7 @@ public class FeedCard extends FeedItem{
 
             if (post.title != null && !post.title.isEmpty() && preferences.s_feedcard_titlevisible) {
                 title.setText(post.title);
+                title.setVisibility(View.VISIBLE);
                 if(preferences.s_feedcard_full_titlevisible){
                     title.setMaxLines(Integer.MAX_VALUE);
                 }
@@ -74,23 +75,28 @@ public class FeedCard extends FeedItem{
 
             if (post.description != null && !post.description.isEmpty() && preferences.s_feedcard_descvisible) {
                 description.setText(post.description);
+                description.setVisibility(View.VISIBLE);
             } else {
                 description.setVisibility(View.GONE);
             }
 
             if (post.pubDate != null && preferences.s_feedcard_datevisible) {
                 date.setText(PreferencesManager.formatDate(post.pubDate, preferences.s_feedcard_datestyle, context));
+                date.setVisibility(View.VISIBLE);
             } else {
                 date.setVisibility(View.GONE);
             }
 
             if (post.author != null && !post.author.isEmpty() && preferences.s_feedcard_authorvisible) {
                 author.setText(post.author);
+                author.setVisibility(View.VISIBLE);
             } else {
                 author.setVisibility(View.GONE);
             }
 
             if (post.image != null && !post.image.isEmpty() && preferences.s_feedcardstyle != Preferences.FeedCardStyle.NONE) {
+                image.setVisibility(View.VISIBLE);
+                getContent().findViewById(R.id.feedcard_image_container).setVisibility(View.VISIBLE);
                 RequestCreator requestCreator = Picasso.get().load(post.image)
                         .resize(2048, 0)
                         .onlyScaleDown();
