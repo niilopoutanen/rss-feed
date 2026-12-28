@@ -132,6 +132,7 @@ public class RssParser extends ParserBase {
                 post.author = source.title;
             }
 
+            post.description = Parser.trim(post.description, 300);
             posts.add(post);
         }
     }

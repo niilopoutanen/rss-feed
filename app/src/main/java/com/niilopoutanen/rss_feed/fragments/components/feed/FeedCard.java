@@ -103,8 +103,12 @@ public class FeedCard extends FeedItem{
             if (post.image != null && !post.image.isEmpty() && preferences.s_feedcardstyle != Preferences.FeedCardStyle.NONE) {
                 image.setVisibility(View.VISIBLE);
                 getContent().findViewById(R.id.feedcard_image_container).setVisibility(View.VISIBLE);
+                int imageWidth = PreferencesManager.getImageWidth(PreferencesManager.FEED_IMAGE_LARGE_FULLSCREEN, context);
+                if (preferences.s_feedcardstyle == Preferences.FeedCardStyle.SMALL) {
+                    imageWidth = PreferencesManager.getImageWidth(PreferencesManager.FEED_IMAGE_SMALL, context) * 2;
+                }
                 RequestCreator requestCreator = Picasso.get().load(post.image)
-                        .resize(2048, 0)
+                        .resize(imageWidth, 0)
                         .onlyScaleDown();
                 if (!preferences.s_imagecache) {
                     requestCreator.networkPolicy(NetworkPolicy.NO_STORE);

@@ -37,6 +37,12 @@ public class StatusView extends LinearLayoutCompat {
         queueHandler.postDelayed(this::processQueue, ADD_STATUS_DELAY);
     }
 
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        queueHandler.removeCallbacksAndMessages(null);
+    }
+
     public void clearMessages(){
         removeAllViews();
     }

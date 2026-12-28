@@ -260,10 +260,8 @@ public class ArticleActivity extends AppCompatActivity {
         webView.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, screenHeight));
 
 
-        cancel.setOnClickListener(view -> {
-            webViewSheet.cancel();
-            webView.destroy();
-        });
+        cancel.setOnClickListener(view -> webViewSheet.cancel());
+        webViewSheet.setOnDismissListener(dialog -> webView.destroy());
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
