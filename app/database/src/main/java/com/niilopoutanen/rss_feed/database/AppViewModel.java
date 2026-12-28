@@ -1,6 +1,7 @@
 package com.niilopoutanen.rss_feed.database;
 
 import android.app.Application;
+import android.os.SystemClock;
 
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
@@ -13,10 +14,13 @@ import java.util.Collections;
 import java.util.List;
 
 public class AppViewModel extends AndroidViewModel {
+    private static final long CACHE_MAX_AGE = 5 * 60 * 1000;
     private final AppRepository appRepository;
 
     private final LiveData<List<Source>> sources;
     private List<Post> posts;
+    private List<String> cachedUrls;
+    private long cacheTime;
 
     public AppViewModel(Application application){
         super(application);
@@ -34,14 +38,32 @@ public class AppViewModel extends AndroidViewModel {
     public void removesource(Source source){
         appRepository.remove(source);
     }
-    public void setPostCache(List<Post> posts){
+    public void setPostCache(List<Post> posts, List<String> urls){
         if(posts == null || posts.isEmpty()) return;
         this.posts = posts;
+        this.cachedUrls = urls;
+        this.cacheTime = SystemClock.elapsedRealtime();
     }
 
     public List<Post> getPostCache() {
         if(posts == null || posts.isEmpty()) return null;
         return posts;
+    }
+
+    public List<String> getVisibleUrls(List<Source> sources){
+        List<String> urls = new ArrayList<>();
+        for(Source source : sources){
+            if(source.visible){
+                urls.add(source.url);
+            }
+        }
+        return urls;
+    }
+
+    public boolean isCacheFresh(List<Source> sources){
+        if(getPostCache() == null) return false;
+        if(!getVisibleUrls(sources).equals(cachedUrls)) return false;
+        return SystemClock.elapsedRealtime() - cacheTime < CACHE_MAX_AGE;
     }
 
     public boolean isCacheOutdated(List<Post> newList) {

@@ -18,8 +18,12 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class Parser {
+    private static final int MAX_SIMULTANEOUS_LOADS = 4;
     public Source source;
     public List<Post> posts = new ArrayList<>();
 
@@ -56,11 +60,26 @@ public class Parser {
     }
     public static List<Post> loadMultiple(List<Source> sources){
         List<Post> posts = new ArrayList<>();
+        List<Future<List<Post>>> results = new ArrayList<>();
+        ExecutorService executor = Executors.newFixedThreadPool(MAX_SIMULTANEOUS_LOADS);
+
         for(Source source : sources){
             if(source == null || !source.visible) continue;
-            Parser parser = new Parser();
-            parser.load(source.url);
-            posts.addAll(parser.posts);
+            results.add(executor.submit(() -> {
+                Parser parser = new Parser();
+                parser.load(source.url);
+                return parser.posts;
+            }));
+        }
+        executor.shutdown();
+
+        for(Future<List<Post>> result : results){
+            try{
+                posts.addAll(result.get());
+            }
+            catch (Exception e){
+                e.printStackTrace();
+            }
         }
         Collections.sort(posts);
         return posts;
